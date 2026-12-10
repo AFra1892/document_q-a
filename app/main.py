@@ -1,8 +1,12 @@
 from datetime import UTC, datetime
 from itertools import count
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, status
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
+from app.database import get_db
 from app.schemas import Document, DocumentCreate, DocumentUpdate
 
 app = FastAPI(title="DocQA", version="0.1.0")
@@ -20,6 +24,12 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/health/db")
+def health_db(db: Annotated[Session, Depends(get_db)]):
+    db.execute(text("SELECT 1"))
+    return {"database": "ok"}
 
 
 @app.post(
